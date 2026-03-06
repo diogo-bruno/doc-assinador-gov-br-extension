@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Assinador Gov.br – Documentação da Extensão</title>
+    <meta
+      name="description"
+      content="Guia de uso da extensão Assinador Gov.br – Integração. Veja como instalar, integrar na sua aplicação web e tratar o retorno dos PDFs assinados."
+    />
+
+    <!-- Tailwind via CDN (sem build/bundle) -->
+    <script>
+      window.tailwind = window.tailwind || {};
+      window.tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                50: '#ecf5ff',
+                100: '#d9e7ff',
+                500: '#1351b4',
+                600: '#0f3f8d',
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Prism.js para destaque de código -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" />
+    <style>
+      body {
+        @apply bg-slate-950 text-slate-50;
+      }
+      .prose-code pre {
+        border-radius: 0.75rem;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-slate-950 text-slate-50">
+    <div class="relative min-h-screen">
+      <div class="pointer-events-none absolute inset-x-0 top-[-10rem] -z-10 transform-gpu overflow-hidden blur-3xl" aria-hidden="true">
+        <div
+          class="relative left-1/2 aspect-[1108/632] w-[72rem] -translate-x-1/2 bg-gradient-to-tr from-emerald-500/30 via-brand-500/40 to-sky-500/20 opacity-40"
+        ></div>
+      </div>
+
+      <!-- Topbar -->
+      <header class="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/90 backdrop-blur">
+        <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 md:py-4">
+          <div class="flex items-center gap-2">
+            <div
+              class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-emerald-500 text-xs font-bold text-white shadow-lg shadow-emerald-500/40"
+            >
+              AG
+            </div>
+            <div>
+              <div class="text-sm font-semibold leading-tight">Assinador Gov.br – Extensão</div>
+              <div class="text-xs text-slate-400">Integração via JavaScript com o Assinador Gov.br</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <a
+              id="btn-chrome-store-top"
+              href="https://chromewebstore.google.com/detail/mhhboephbgoniilongnglganjbhoedoo?utm_source=item-share-cb"
+              target="_blank"
+              rel="noreferrer"
+              class="hidden items-center gap-2 rounded-full bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 shadow-md shadow-emerald-500/40 transition hover:bg-emerald-400 md:inline-flex"
+            >
+              <span class="inline-flex h-4 w-4 items-center justify-center rounded-full bg-emerald-900/10 text-[10px]">●</span>
+              Chrome Web Store
+            </a>
+            <a
+              id="btn-firefox-store-top"
+              href="https://addons.mozilla.org/pt-BR/firefox/addon/assinador-gov-br-integracao/"
+              target="_blank"
+              rel="noreferrer"
+              class="hidden items-center gap-2 rounded-full border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-100 transition hover:border-emerald-400/60 md:inline-flex"
+            >
+              Firefox Add-ons
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main class="mx-auto max-w-5xl px-4 pb-16 pt-8 md:pt-10">
+        <!-- Hero -->
+        <section class="grid gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2.4fr)] md:items-start">
+          <div>
+            <h1
+              class="bg-gradient-to-r from-emerald-300 via-sky-200 to-brand-100 bg-clip-text text-3xl font-semibold tracking-tight text-transparent md:text-4xl"
+            >
+              Assine PDFs no Assinador Gov.br direto da sua aplicação web
+            </h1>
+            <p class="mt-3 text-sm text-slate-300 md:text-base">
+              A extensão <span class="font-semibold">Assinador Gov.br – Integração</span>
+              abre o site oficial do Assinador, envia seus arquivos para assinatura e devolve os PDFs assinados para o seu sistema, tudo via
+              <code class="rounded bg-slate-800/80 px-1.5 py-0.5 text-[11px]">window.AssinadorGovBrExtension.signFiles()</code>.
+            </p>
+
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+              <a
+                id="btn-chrome-store"
+                href="https://chromewebstore.google.com/detail/mhhboephbgoniilongnglganjbhoedoo?utm_source=item-share-cb"
+                target="_blank"
+                rel="noreferrer"
+                class="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 shadow-lg shadow-emerald-500/40 transition hover:bg-emerald-400"
+              >
+                <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-900/10 text-[11px]">●</span>
+                Instalar no Chrome / Edge
+              </a>
+              <a
+                id="btn-firefox-store"
+                href="https://addons.mozilla.org/pt-BR/firefox/addon/assinador-gov-br-integracao/"
+                target="_blank"
+                rel="noreferrer"
+                class="inline-flex items-center gap-2 rounded-full border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-100 transition hover:border-emerald-400/60"
+              >
+                Firefox (Android / Desktop)
+              </a>
+            </div>
+
+            <div class="mt-4 space-y-1.5 text-xs text-slate-400">
+              <p class="font-medium text-slate-300">
+                Navegador detectado:
+                <span
+                  id="env-badge"
+                  class="inline-flex items-center rounded-full border border-slate-700 bg-slate-900/70 px-2 py-0.5 text-[11px] font-semibold text-slate-200"
+                >
+                  Detectando ambiente…
+                </span>
+              </p>
+              <p id="env-hint" class="max-w-xl">Use um navegador compatível para instalar a extensão. Veja os detalhes de compatibilidade abaixo.</p>
+            </div>
+          </div>
+
+          <!-- Cartão “Fluxo em alto nível” -->
+          <aside class="rounded-2xl border border-slate-800 bg-slate-950/70 p-4 shadow-[0_18px_60px_rgba(15,23,42,0.9)] md:p-5">
+            <h2 class="text-sm font-semibold text-slate-100">Visão geral do fluxo</h2>
+            <ol class="mt-3 space-y-2.5 text-xs text-slate-300">
+              <li class="flex gap-3">
+                <span
+                  class="mt-0.5 inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-emerald-500/15 text-[11px] text-emerald-300"
+                  >1</span
+                >
+                <p>
+                  Sua página chama
+                  <code class="rounded bg-slate-900/80 px-1 py-0.5 text-[10px]">window.AssinadorGovBrExtension.signFiles(files)</code>
+                  informando os arquivos para assinatura (URLs, base64 ou
+                  <code>Blob</code>).
+                </p>
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="mt-0.5 inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-emerald-500/15 text-[11px] text-emerald-300"
+                  >2</span
+                >
+                <p>
+                  A extensão abre uma aba em
+                  <span class="font-semibold text-sky-200">https://assinador.iti.br</span>, injeta o fluxo automático e aguarda você concluir a
+                  assinatura.
+                </p>
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="mt-0.5 inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-emerald-500/15 text-[11px] text-emerald-300"
+                  >3</span
+                >
+                <p>
+                  Após assinar, a extensão tenta capturar os PDFs assinados e devolve um array com <code>{ filename, base64 }</code> (ou
+                  <code>{ filename, error }</code>) para a sua página.
+                </p>
+              </li>
+            </ol>
+
+            <div class="mt-4 rounded-xl border border-emerald-500/40 bg-emerald-500/5 px-3 py-2 text-[11px] text-emerald-100">
+              <div class="font-semibold">Requisitos rápidos</div>
+              <ul class="mt-1.5 list-disc space-y-0.5 pl-4">
+                <li>Extensão instalada no navegador do usuário.</li>
+                <li>
+                  Usuário com acesso ao
+                  <span class="font-semibold">Assinador Gov.br</span> (login via Gov.br).
+                </li>
+                <li>
+                  Arquivos acessíveis pela extensão (URLs com CORS permitido ou
+                  <code>base64 / Blob</code>).
+                </li>
+              </ul>
+            </div>
+          </aside>
+        </section>
+
+        <!-- Conteúdo principal -->
+        <section class="mt-10">
+          <div class="space-y-8 prose-code">
+            <!-- 1. Instalação -->
+            <section id="instalacao">
+              <h2 class="text-lg font-semibold text-slate-100">1. Instalação da extensão</h2>
+              <p class="mt-2 text-sm text-slate-300">Para uso em produção, recomendamos instalar a extensão a partir das lojas oficiais:</p>
+              <ul class="mt-2 space-y-1 rounded-xl border border-slate-800 bg-slate-950/80 p-3 text-xs text-slate-200">
+                <li>
+                  <span class="font-semibold text-emerald-300">Chrome / Edge</span>:
+                  <a
+                    href="https://chromewebstore.google.com/detail/mhhboephbgoniilongnglganjbhoedoo?utm_source=item-share-cb"
+                    target="_blank"
+                    rel="noreferrer"
+                    class="text-sky-300 underline-offset-2 hover:underline"
+                    >Chrome Web Store – Assinador Gov.br (Integração)</a
+                  >
+                </li>
+                <li>
+                  <span class="font-semibold text-emerald-300">Firefox</span>:
+                  <a
+                    href="https://addons.mozilla.org/pt-BR/firefox/addon/assinador-gov-br-integracao/"
+                    target="_blank"
+                    rel="noreferrer"
+                    class="text-sky-300 underline-offset-2 hover:underline"
+                    >Firefox Add-ons – Assinador Gov.br (Integração)</a
+                  >
+                </li>
+              </ul>
+              <p class="mt-3 text-xs text-slate-400">
+                Durante o desenvolvimento é possível carregar a pasta
+                <code>assinador-govbr-chrome-extension</code> em modo desenvolvedor (<code>chrome://extensions</code> &rarr; “Carregar sem
+                compactação”). Para usuários finais, use sempre as lojas oficiais acima.
+              </p>
+            </section>
+
+            <!-- 2. Compatibilidade de navegadores -->
+            <section id="compatibilidade">
+              <h2 class="text-lg font-semibold text-slate-100">2. Navegadores e plataformas compatíveis</h2>
+              <div class="mt-3 grid gap-3 rounded-2xl border border-slate-800 bg-slate-950/70 p-4 text-xs text-slate-200 md:grid-cols-2">
+                <div>
+                  <h3 class="text-[13px] font-semibold text-slate-100">Suportado</h3>
+                  <ul class="mt-2 space-y-1.5 list-disc pl-4">
+                    <li>
+                      <span class="font-semibold">Windows / Linux</span>: <span class="text-emerald-300">Google Chrome</span> ou
+                      <span class="text-emerald-300">Microsoft Edge</span>.
+                    </li>
+                    <li>
+                      <span class="font-semibold">macOS</span>: <span class="text-emerald-300">Google Chrome</span> ou
+                      <span class="text-emerald-300">Orion Browser</span> (com suporte à Chrome Web Store).
+                    </li>
+                    <li><span class="font-semibold">Android</span>: <span class="text-emerald-300">Firefox</span> (via Firefox Add-ons).</li>
+                    <li>
+                      <span class="font-semibold">iOS</span>: <span class="text-emerald-300">Orion Browser</span> (com suporte à Chrome Web Store).
+                    </li>
+                  </ul>
+                </div>
+                <div>
+                  <h3 class="text-[13px] font-semibold text-slate-100">Não suportado / limitações</h3>
+                  <ul class="mt-2 space-y-1.5 list-disc pl-4 text-slate-400">
+                    <li>Android com navegadores que não sejam Firefox.</li>
+                    <li>macOS com Safari (sem suporte à Chrome Web Store).</li>
+                    <li>iOS com Safari ou outros navegadores sem suporte a extensões.</li>
+                    <li>Qualquer ambiente que não consiga abrir o site do Assinador.</li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+
+            <!-- 3. Exemplo mínimo de integração -->
+            <section id="exemplo-minimo">
+              <h2 class="text-lg font-semibold text-slate-100">3. Exemplo mínimo de uso na página</h2>
+              <p class="mt-2 text-sm text-slate-300">
+                Depois de instalada e autorizada para o domínio da sua aplicação, a extensão expõe a API
+                <code>window.AssinadorGovBrExtension.signFiles()</code> diretamente no contexto da página. Você não precisa incluir scripts
+                adicionais; basta chamar a função e tratar a <code>Promise</code> de retorno.
+              </p>
+
+              <div class="mt-3 overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/80">
+                <div class="flex items-center justify-between border-b border-slate-800 bg-slate-900/70 px-3 py-2 text-[11px] text-slate-300">
+                  <span class="font-medium">Exemplo mínimo (JavaScript)</span>
+                  <span class="text-slate-500">Chamada única de assinatura</span>
+                </div>
+                <pre class="m-0 max-h-[360px] overflow-auto p-4 text-[11px] leading-relaxed"><code class="language-javascript">
+// Lista de arquivos a assinar (URL pública ou acessível pela extensão)
+const files = [
+  { url: 'https://meu-sistema.gov.br/arquivos/contrato.pdf' },
+  // { url: 'https://meu-sistema.gov.br/arquivos/termo.pdf' },
+];
+
+const botao = document.querySelector('#btn-assinar');
+const statusEl = document.querySelector('#status');
+
+function setStatus(type, text) {
+  statusEl.hidden = false;
+  statusEl.textContent = text;
+  statusEl.dataset.type = type; // use para estilizar (success/error/etc)
+}
+
+botao.addEventListener('click', async () =&gt; {
+  if (!window.AssinadorGovBrExtension) {
+    setStatus('error', 'Extensão não detectada. Verifique se ela está instalada e habilitada.');
+    return;
+  }
+
+  botao.disabled = true;
+  setStatus('running', 'Abrindo o Assinador Gov.br... conclua a assinatura na nova aba.');
+
+  try {
+    const signedFiles = await window.AssinadorGovBrExtension.signFiles(files);
+
+    const ok = signedFiles.filter(f =&gt; f.base64 &amp;&amp; !f.error).length;
+    if (ok &gt; 0) {
+      setStatus('success', `Assinatura concluída. ${ok} arquivo(s) disponível(is) para download.`);
+      console.log('Retorno da extensão:', signedFiles);
+    } else {
+      setStatus(
+        'success',
+        'Assinatura concluída no Gov.br. Baixe os arquivos diretamente na aba do Assinador.'
+      );
+    }
+  } catch (err) {
+    setStatus('error', 'Erro ao assinar: ' + (err &amp;&amp; err.message ? err.message : String(err)));
+  } finally {
+    botao.disabled = false;
+  }
+});</code></pre>
+              </div>
+
+              <p class="mt-3 text-xs text-slate-400">
+                Um exemplo completo pronto para uso está disponível em
+                <code>assinador-govbr-chrome-extension/example/example.html</code> dentro deste projeto.
+              </p>
+            </section>
+
+            <!-- 4. Formato dos arquivos de entrada -->
+            <section id="arquivos-entrada">
+              <h2 class="text-lg font-semibold text-slate-100">4. Formato dos arquivos de entrada (<code>files</code>)</h2>
+              <p class="mt-2 text-sm text-slate-300">
+                A função <code>signFiles(files)</code> recebe um array, em que cada item representa um documento a ser enviado ao Assinador. São
+                aceitos três formatos:
+              </p>
+              <ul class="mt-2 list-disc space-y-1.5 pl-4 text-sm text-slate-200">
+                <li><code>{ url: 'https://...' }</code> – a extensão faz o download.</li>
+                <li><code>{ base64: '...', filename: 'x.pdf' }</code> – base64 de um arquivo suportado.</li>
+                <li><code>{ blob: Blob, filename: 'x.pdf' }</code> – objeto <code>Blob</code> já disponível na página.</li>
+              </ul>
+
+              <div class="mt-3 overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/80">
+                <div class="flex items-center justify-between border-b border-slate-800 bg-slate-900/70 px-3 py-2 text-[11px] text-slate-300">
+                  <span class="font-medium">Variações de entrada</span>
+                  <span class="text-slate-500">URL, base64 e Blob</span>
+                </div>
+                <pre class="m-0 max-h-[360px] overflow-auto p-4 text-[11px] leading-relaxed"><code class="language-javascript">
+const files = [
+  // 1) A partir de URL (PDF ou outros formatos suportados)
+  { url: 'https://meu-sistema.gov.br/docs/documento_1.pdf' },
+
+  // 2) A partir de base64 (precisa informar filename)
+  {
+    base64: 'JVBERi0xLjcKJc...', // somente o conteúdo base64, sem o prefixo data:
+    filename: 'relatorio_assinado.pdf',
+  },
+
+  // 3) A partir de Blob (por exemplo, após um upload local)
+  {
+    blob: meuBlobDePdf,
+    filename: 'contrato_cliente.pdf',
+  },
+];</code></pre>
+              </div>
+
+              <p class="mt-3 text-xs text-slate-400">
+                A extensão normaliza todos os arquivos para PDF/base64 internamente, garantindo nomes de arquivo consistentes. Se o tipo MIME original
+                não for suportado, a chamada será rejeitada com erro.
+              </p>
+            </section>
+
+            <!-- 5. Formato do retorno -->
+            <section id="retorno">
+              <h2 class="text-lg font-semibold text-slate-100">5. Retorno da Promise (<code>signedFiles</code>)</h2>
+              <p class="mt-2 text-sm text-slate-300">
+                A Promise retornada por <code>signFiles</code> resolve para um array com objetos: <code>{ filename, base64 }</code> ou
+                <code>{ filename, error }</code>. Em casos de falha global (por exemplo, extensão ausente), a Promise é rejeitada com um
+                <code>Error</code>.
+              </p>
+
+              <div class="mt-3 overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/80">
+                <div class="flex items-center justify-between border-b border-slate-800 bg-slate-900/70 px-3 py-2 text-[11px] text-slate-300">
+                  <span class="font-medium">Exemplo de tratamento de retorno</span>
+                  <span class="text-slate-500">Download automático dos PDFs</span>
+                </div>
+                <pre class="m-0 max-h-[360px] overflow-auto p-4 text-[11px] leading-relaxed"><code class="language-javascript">
+function base64ToBlob(base64, mimeType = 'application/pdf') {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i &lt; binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mimeType });
+}
+
+function downloadSignedFiles(signedFiles) {
+  signedFiles.forEach((f) =&gt; {
+    if (f.error) {
+      console.warn('Falha ao obter arquivo assinado', f.filename, f.error);
+      return;
+    }
+    if (!f.base64) return;
+
+    const blob = base64ToBlob(f.base64, 'application/pdf');
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = f.filename || 'documento_assinado.pdf';
+    a.target = '_blank';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+}</code></pre>
+              </div>
+
+              <p class="mt-3 text-xs text-slate-400">
+                Veja um fluxo completo (incluindo validação de base64, mensagens de status e interface para download) em
+                <code>example/example.html</code> dentro da pasta da extensão.
+              </p>
+            </section>
+
+            <!-- 6. Boas práticas e limitações -->
+            <section id="boas-praticas">
+              <h2 class="text-lg font-semibold text-slate-100">6. Boas práticas e limitações</h2>
+              <div class="mt-3 grid gap-3 rounded-2xl border border-slate-800 bg-slate-950/70 p-4 text-xs text-slate-200 md:grid-cols-2">
+                <div>
+                  <h3 class="text-[13px] font-semibold text-slate-100">Boas práticas</h3>
+                  <ul class="mt-2 space-y-1.5 list-disc pl-4">
+                    <li>Mostre sempre um indicador de progresso na sua página.</li>
+                    <li>Informe ao usuário que o fluxo continuará na aba do Assinador Gov.br.</li>
+                    <li>Trate erros retornados em <code>signedFiles</code> para cada arquivo individual.</li>
+                    <li>Faça log (no servidor) dos identificadores de documento e resultado da assinatura.</li>
+                  </ul>
+                </div>
+                <div>
+                  <h3 class="text-[13px] font-semibold text-slate-100">Limitações conhecidas</h3>
+                  <ul class="mt-2 space-y-1.5 list-disc pl-4 text-slate-400">
+                    <li>O login no Gov.br não é automatizado; o usuário precisa logar.</li>
+                    <li>A captura dos PDFs assinados depende da página oficial do Assinador; mudanças na interface podem exigir ajustes futuros.</li>
+                    <li>Os arquivos precisam ser acessíveis pela extensão (CORS e permissões).</li>
+                    <li>Podem aparecer notificações visuais de depurador no navegador durante a captura dos PDFs (comportamento esperado).</li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+
+            <!-- 7. Depuração rápida -->
+            <section id="debug">
+              <h2 class="text-lg font-semibold text-slate-100">7. Depuração rápida (checklist)</h2>
+              <ul class="mt-2 list-disc space-y-1.5 pl-4 text-sm text-slate-200">
+                <li>
+                  A extensão aparece como instalada e habilitada em
+                  <code>chrome://extensions</code> (ou na tela de extensões do navegador)?
+                </li>
+                <li>O domínio da sua página está coberto pelas permissões da extensão?</li>
+                <li>Há mensagens de erro no console da sua página ou na aba do Assinador?</li>
+                <li>As URLs dos arquivos retornam <code>200 OK</code> e permitem <code>CORS</code> para a extensão?</li>
+              </ul>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Prism JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+
+    <!-- Detecção de ambiente e destaque de botões de loja (baseado no guia de instalação) -->
+    <script>
+      (function () {
+        var chromeWebStoreUrl = 'https://chromewebstore.google.com/detail/mhhboephbgoniilongnglganjbhoedoo?utm_source=item-share-cb';
+        var firefoxAddonsUrl = 'https://addons.mozilla.org/pt-BR/firefox/addon/assinador-gov-br-integracao/';
+
+        var ua = (navigator.userAgent || '').toLowerCase();
+        var isAndroid = ua.indexOf('android') !== -1;
+        var isIOS = ua.indexOf('iphone') !== -1 || ua.indexOf('ipad') !== -1 || ua.indexOf('ipod') !== -1;
+        var isWindows = ua.indexOf('windows nt') !== -1;
+        var isMac = ua.indexOf('macintosh') !== -1 || ua.indexOf('mac os x') !== -1;
+        var isLinux = !isAndroid && ua.indexOf('linux') !== -1;
+
+        var isFirefox = ua.indexOf('firefox') !== -1 || ua.indexOf('fxios') !== -1 || ua.indexOf('fennec') !== -1;
+        var isEdge = ua.indexOf('edg/') !== -1 || ua.indexOf('edge/') !== -1;
+        var isChrome =
+          ua.indexOf('chrome/') !== -1 && !isEdge && ua.indexOf('chromium') === -1 && ua.indexOf('opr/') === -1 && ua.indexOf('opera') === -1;
+        var isOrion = ua.indexOf('orion') !== -1;
+        var isSafari = !isChrome && !isEdge && !isFirefox && ua.indexOf('safari') !== -1;
+
+        var isDesktopWinLinux = (isWindows || isLinux) && !isAndroid && !isIOS;
+
+        var envBadge = document.getElementById('env-badge');
+        var envHint = document.getElementById('env-hint');
+        var chromeBtns = [document.getElementById('btn-chrome-store'), document.getElementById('btn-chrome-store-top')];
+        var firefoxBtns = [document.getElementById('btn-firefox-store'), document.getElementById('btn-firefox-store-top')];
+
+        var label = 'Ambiente não identificado';
+        var hint = 'Use um navegador compatível para instalar a extensão. Veja a tabela de compatibilidade.';
+
+        function emphasize(elArray) {
+          elArray.forEach(function (el) {
+            if (!el) return;
+            el.classList.add('ring-2', 'ring-emerald-400', 'ring-offset-2', 'ring-offset-slate-950');
+          });
+        }
+
+        if (!isAndroid && !isIOS && !isWindows && !isMac && !isLinux) {
+          label = 'Ambiente especial / não detectado';
+        }
+
+        // Desktop Windows ou Linux com Chrome/Edge → Chrome Web Store
+        if (isDesktopWinLinux && (isChrome || isEdge)) {
+          label = 'Desktop ' + (isWindows ? 'Windows' : 'Linux') + ' – ' + (isChrome ? 'Chrome' : 'Edge');
+          hint = 'Use o botão "Instalar no Chrome / Edge" para abrir a Chrome Web Store e concluir a instalação.';
+          emphasize(chromeBtns);
+        }
+        // Android + Firefox → Firefox Add-ons
+        else if (isAndroid && isFirefox) {
+          label = 'Android – Firefox';
+          hint = 'Instale a extensão a partir do Firefox Add-ons usando o botão "Firefox (Android / Desktop)".';
+          emphasize(firefoxBtns);
+        }
+        // Android + outro navegador → mensagem pedindo Firefox
+        else if (isAndroid && !isFirefox) {
+          label = 'Android – navegador não compatível';
+          hint = 'Abra esta página pelo Firefox em seu dispositivo Android para instalar a extensão via Firefox Add-ons.';
+        }
+        // macOS + Chrome ou Orion → Chrome Web Store
+        else if (isMac && (isChrome || isOrion)) {
+          label = 'macOS – ' + (isChrome ? 'Chrome' : 'Orion Browser');
+          hint = 'Use o botão "Instalar no Chrome / Edge" para abrir a Chrome Web Store (Chrome/WebKit compatível).';
+          emphasize(chromeBtns);
+        }
+        // macOS + Safari ou outro navegador
+        else if (isMac && !(isChrome || isOrion)) {
+          var navMac = isSafari ? 'Safari' : 'este navegador';
+          label = 'macOS – navegador não compatível';
+          hint =
+            'No macOS, instale e use a extensão pelo Google Chrome ou Orion Browser. ' +
+            'Abra esta página em um desses navegadores para continuar (o ' +
+            navMac +
+            ' não é suportado).';
+        }
+        // iOS + Orion → Chrome Web Store
+        else if (isIOS && isOrion) {
+          label = 'iOS – Orion Browser';
+          hint = 'O Orion Browser para iOS suporta a Chrome Web Store. Use o botão da Chrome Web Store para instalar a extensão.';
+          emphasize(chromeBtns);
+        }
+        // iOS + outro navegador → mensagem pedindo Orion
+        else if (isIOS && !isOrion) {
+          label = 'iOS – navegador não compatível';
+          hint = 'Em dispositivos iOS, use o Orion Browser (com suporte à Chrome Web Store) para instalar e utilizar esta extensão.';
+        }
+
+        if (envBadge) envBadge.textContent = label;
+        if (envHint) envHint.textContent = hint;
+
+        // Garante que links fiquem corretos mesmo se forem alterados acima
+        chromeBtns.forEach(function (el) {
+          if (el) el.href = chromeWebStoreUrl;
+        });
+        firefoxBtns.forEach(function (el) {
+          if (el) el.href = firefoxAddonsUrl;
+        });
+      })();
+    </script>
+  </body>
+</html>
