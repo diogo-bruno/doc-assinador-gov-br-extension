@@ -476,18 +476,47 @@ function downloadSignedFiles(signedFiles) {
         var firefoxAddonsUrl = 'https://addons.mozilla.org/pt-BR/firefox/addon/assinador-gov-br-integracao/';
 
         var ua = (navigator.userAgent || '').toLowerCase();
+        // String completa de identificação do navegador, combinando userAgent clássico e User-Agent Client Hints (quando disponível)
+        var uaBrandsString =
+          navigator.userAgent +
+          ' Brands: ' +
+          (navigator.userAgentData?.brands
+            ?.map(function (b) {
+              return b.brand + ' ' + b.version;
+            })
+            .join(', ') || 'unknown');
+
+        var uaBrands = (navigator.userAgentData && navigator.userAgentData.brands) || [];
+        var brandNames = uaBrands.map(function (b) {
+          return (b.brand || '').toLowerCase();
+        });
+
+        function hasBrandFragment(fragment) {
+          if (!fragment) return false;
+          fragment = fragment.toLowerCase();
+          for (var i = 0; i < brandNames.length; i++) {
+            if (brandNames[i].indexOf(fragment) !== -1) {
+              return true;
+            }
+          }
+          return false;
+        }
+
         var isAndroid = ua.indexOf('android') !== -1;
         var isIOS = ua.indexOf('iphone') !== -1 || ua.indexOf('ipad') !== -1 || ua.indexOf('ipod') !== -1;
         var isWindows = ua.indexOf('windows nt') !== -1;
         var isMac = ua.indexOf('macintosh') !== -1 || ua.indexOf('mac os x') !== -1;
         var isLinux = !isAndroid && ua.indexOf('linux') !== -1;
 
-        var isFirefox = ua.indexOf('firefox') !== -1 || ua.indexOf('fxios') !== -1 || ua.indexOf('fennec') !== -1;
-        var isEdge = ua.indexOf('edg/') !== -1 || ua.indexOf('edge/') !== -1;
+        var isFirefox = hasBrandFragment('firefox') || ua.indexOf('firefox') !== -1 || ua.indexOf('fxios') !== -1 || ua.indexOf('fennec') !== -1;
+        var isEdge = hasBrandFragment('edge') || hasBrandFragment('microsoft edge') || ua.indexOf('edg/') !== -1 || ua.indexOf('edge/') !== -1;
         var isChrome =
-          ua.indexOf('chrome/') !== -1 && !isEdge && ua.indexOf('chromium') === -1 && ua.indexOf('opr/') === -1 && ua.indexOf('opera') === -1;
-        var isOrion = ua.indexOf('orion') !== -1;
-        var isSafari = !isChrome && !isEdge && !isFirefox && ua.indexOf('safari') !== -1;
+          !isEdge &&
+          (hasBrandFragment('google chrome') ||
+            hasBrandFragment('chrome') ||
+            (ua.indexOf('chrome/') !== -1 && ua.indexOf('chromium') === -1 && ua.indexOf('opr/') === -1 && ua.indexOf('opera') === -1));
+        var isOrion = hasBrandFragment('orion') || ua.indexOf('orion') !== -1;
+        var isSafari = !isChrome && !isEdge && !isFirefox && (hasBrandFragment('safari') || ua.indexOf('safari') !== -1);
 
         var isDesktopWinLinux = (isWindows || isLinux) && !isAndroid && !isIOS;
 
@@ -555,8 +584,15 @@ function downloadSignedFiles(signedFiles) {
           hint = 'Em dispositivos iOS, use o Orion Browser (com suporte à Chrome Web Store) para instalar e utilizar esta extensão.';
         }
 
-        if (envBadge) envBadge.textContent = label;
+        if (envBadge) {
+          envBadge.textContent = label;
+          envBadge.title = uaBrandsString;
+        }
         if (envHint) envHint.textContent = hint;
+
+        if (window.console && console.log) {
+          console.log('[Assinador GOV.BR] Navegador detectado (doc):', uaBrandsString);
+        }
 
         // Garante que links fiquem corretos mesmo se forem alterados acima
         chromeBtns.forEach(function (el) {
